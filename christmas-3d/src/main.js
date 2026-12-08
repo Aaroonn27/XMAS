@@ -91,9 +91,11 @@
       bevelSegments: 2
     }),
     new THREE.MeshStandardMaterial({
-      color: 0xffd36b,
-      metalness: 0.65,
-      roughness: 0.3
+      color: 0xffff71,
+      emissive: 0xffc928,
+      emissiveIntensity: 0.6,
+      metalness: 0.15,
+      roughness: 0.35
     })
   )
   star.position.set(0, 5.13, 0)
@@ -115,9 +117,11 @@
   const ribbon = new THREE.Mesh(
     new THREE.TubeGeometry(ribbonCurve, 360, 0.045, 8, false),
     new THREE.MeshStandardMaterial({
-      color: 0xd9ad55,
-      metalness: 0.55,
-      roughness: 0.35
+      color: 0xffd84a,
+      emissive: 0xffa900,
+      emissiveIntensity: 0.5,
+      metalness: 0.15,
+      roughness: 0.4
     })
   )
   ribbon.visible = false
@@ -126,7 +130,7 @@
   const ornaments = []
   const ornamentRevealStart = 2.4
   const ornamentRevealInterval = 0.12
-  const ornamentColors = [0xd52f3f, 0x318bd0, 0xf2bd45, 0xe875a6]
+  const ornamentColors = [0xff253f, 0x20b9ff, 0xffd52a, 0xff63b5]
   const ornamentNames = ['Red ornament', 'Blue ornament', 'Gold ornament', 'Pink ornament']
   const ornamentRings = [
     { y: 0.7, radius: 1.9, count: 5 },
@@ -145,8 +149,10 @@
         new THREE.SphereGeometry(0.14, 20, 16),
         new THREE.MeshStandardMaterial({
           color: ornamentColors[colorIndex],
-          metalness: 0.25,
-          roughness: 0.25
+          emissive: ornamentColors[colorIndex],
+          emissiveIntensity: 0.55,
+          metalness: 0.05,
+          roughness: 0.35
         })
       )
       ornament.userData.tooltip = ornamentNames[colorIndex]
@@ -165,17 +171,22 @@
   giftsGroup.visible = false
   treeGroup.add(giftsGroup)
   const gifts = [
-    { x: -1.75, z: 0.65, width: 0.75, height: 0.65, depth: 0.7, color: 0xa92e3d },
-    { x: 1.65, z: 0.75, width: 0.8, height: 0.75, depth: 0.7, color: 0x244d75 },
-    { x: -0.8, z: 1.85, width: 0.65, height: 0.55, depth: 0.65, color: 0xc49b4b },
-    { x: 0.95, z: 1.8, width: 0.7, height: 0.6, depth: 0.65, color: 0x873b58 },
+    { x: -1.75, z: 0.65, width: 0.75, height: 0.65, depth: 0.7, color: 0xef344d },
+    { x: 1.65, z: 0.75, width: 0.8, height: 0.75, depth: 0.7, color: 0x258fd0 },
+    { x: -0.8, z: 1.85, width: 0.65, height: 0.55, depth: 0.65, color: 0xf5c62f },
+    { x: 0.95, z: 1.8, width: 0.7, height: 0.6, depth: 0.65, color: 0xd94e91 },
     { x: 0, z: -1.95, width: 0.7, height: 0.7, depth: 0.7, color: 0x38624c }
   ]
 
   gifts.forEach((gift) => {
     const box = new THREE.Mesh(
       new THREE.BoxGeometry(gift.width, gift.height, gift.depth),
-      new THREE.MeshStandardMaterial({ color: gift.color, roughness: 0.55 })
+      new THREE.MeshStandardMaterial({
+        color: gift.color,
+        emissive: gift.color,
+        emissiveIntensity: 0.25,
+        roughness: 0.55
+      })
     )
     box.position.set(gift.x, 0.16 + gift.height / 2, gift.z)
     giftsGroup.add(box)

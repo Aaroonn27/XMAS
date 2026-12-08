@@ -101,6 +101,7 @@ button:hover {
   opacity: 0;
   color: #f1dfb5;
   z-index: 4;
+  pointer-events: none;
 }
 
 .tip.visible {

@@ -3,10 +3,6 @@
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
   const canvas = document.getElementById('scene')
-  const musicBtn = document.getElementById('musicBtn')
-  const spinBtn = document.getElementById('spinBtn')
-  const snowBtn = document.getElementById('snowBtn')
-  const resetBtn = document.getElementById('resetBtn')
   const ornamentTip = document.getElementById('ornamentTip')
 
   if (!(canvas instanceof HTMLCanvasElement)) {
@@ -23,7 +19,6 @@
     100
   )
   camera.position.set(0, 3, 10)
-  const startingCameraPosition = camera.position.clone()
 
   const renderer = new THREE.WebGLRenderer({ antialias: false })
   const renderWidth = 180
@@ -33,24 +28,20 @@
   )
   renderer.setSize(renderWidth, renderHeight, false)
 
-  scene.add(new THREE.AmbientLight(0xffffff, 1.2))
-  const keyLight = new THREE.DirectionalLight(0xffffff, 2)
+  scene.add(new THREE.AmbientLight(0xffffff, 1.8))
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.8)
   keyLight.position.set(5, 8, 6)
   scene.add(keyLight)
 
   const controls = new OrbitControls(camera, canvas)
   controls.enableDamping = true
   controls.dampingFactor = 0.05
-  resetBtn.addEventListener('click', () => {
-    camera.position.copy(startingCameraPosition)
-    controls.reset()
-  })
 
   const treeGroup = new THREE.Group()
   treeGroup.visible = false
   scene.add(treeGroup)
 
-  const treeMaterialColors = [0x123b2b, 0x174832, 0x1b5236, 0x205d3b, 0x246641]
+  const treeMaterialColors = [0x257a4b, 0x2d9255, 0x35a65f, 0x40b86a, 0x4bc875]
   const treeLayers = [
     { radius: 2.2, height: 2.2, y: 1.25 },
     { radius: 1.8, height: 1.9, y: 2.1 },
@@ -64,6 +55,8 @@
       new THREE.ConeGeometry(layer.radius, layer.height, 32),
       new THREE.MeshStandardMaterial({
         color: treeMaterialColors[index],
+        emissive: treeMaterialColors[index],
+        emissiveIntensity: 0.12,
         roughness: 0.9
       })
     )
@@ -214,36 +207,22 @@
 
   const audio = new Audio('/Santa.opus')
   audio.loop = true
-  musicBtn.textContent = 'Play music'
-  musicBtn.addEventListener('click', () => {
-    if (audio.paused) {
-      audio.play().catch((error) => {
-        musicBtn.textContent = 'Play music'
+  const startMusicOnInteraction = () => {
+    document.removeEventListener('pointerdown', startMusicOnInteraction)
+    document.removeEventListener('keydown', startMusicOnInteraction)
+    startMusic()
+  }
+  const startMusic = () => {
+    audio.play().catch((error) => {
+      if (error.name === 'NotAllowedError') {
+        document.addEventListener('pointerdown', startMusicOnInteraction, { once: true })
+        document.addEventListener('keydown', startMusicOnInteraction, { once: true })
+      } else {
         console.error('Could not play /Santa.opus:', error)
-      })
-    } else {
-      audio.pause()
-    }
-  })
-  audio.addEventListener('play', () => {
-    musicBtn.textContent = 'Pause music'
-  })
-  audio.addEventListener('pause', () => {
-    musicBtn.textContent = 'Play music'
-  })
-
-  let snowEnabled = true
-  snowBtn.addEventListener('click', () => {
-    snowEnabled = !snowEnabled
-    snowfall.visible = snowEnabled
-    snowBtn.textContent = snowEnabled ? '❄ Snow on' : '❄ Snow off'
-  })
-
-  let isSpinning = true
-  spinBtn.addEventListener('click', () => {
-    isSpinning = !isSpinning
-    spinBtn.textContent = isSpinning ? '⟳ Pause rotation' : '⟳ Resume rotation'
-  })
+      }
+    })
+  }
+  startMusic()
 
   const raycaster = new THREE.Raycaster()
   const pointer = new THREE.Vector2()
@@ -317,7 +296,7 @@
       giftsGroup.visible = true
     }
 
-    if (isSpinning) treeGroup.rotation.y += delta * 0.2
+    treeGroup.rotation.y += delta * 0.2
     for (let index = 0; index < snowflakeCount; index += 1) {
       const positionIndex = index * 3
       snowPositions[positionIndex + 1] -= delta * snowSpeeds[index]

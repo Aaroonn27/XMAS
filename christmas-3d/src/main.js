@@ -1,6 +1,7 @@
 import './style.css'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { initIntro } from './intro.js'
 
 const canvas = document.getElementById('scene')
 const ornamentTip = document.getElementById('ornamentTip')
@@ -12,6 +13,7 @@ if (!(canvas instanceof HTMLCanvasElement)) {
 /* -------------------------------------------------------------------------- */
 /*  Timeline (seconds) - change these numbers to speed up / slow down / reorder */
 /*  base -> tree -> star -> snow -> ribbon -> ornaments (incl. blue) -> gifts   */
+/*  (the clock starts when the person clicks "Proceed")                        */
 /* -------------------------------------------------------------------------- */
 const TIMELINE = {
   base: 0.2,
@@ -105,6 +107,7 @@ controls.target.set(0, 3.0, 0)
 controls.minDistance = 7
 controls.maxDistance = 22
 controls.update()
+controls.saveState() // lets the Reset view button go back here
 
 const treeGroup = new THREE.Group()
 scene.add(treeGroup)
@@ -476,9 +479,12 @@ snowfall.visible = false
 snowfall.frustumCulled = false
 scene.add(snowfall)
 
+let snowEnabled = true
+
 const updateSnow = (time, delta) => {
   if (time < TIMELINE.snow) return
-  snowfall.visible = true
+  snowfall.visible = snowEnabled
+  if (!snowEnabled) return
   snowMaterial.opacity = 0.85 * clamp01((time - TIMELINE.snow) / 1.2)
 
   for (let index = 0; index < snowflakeCount; index += 1) {
@@ -493,25 +499,40 @@ const updateSnow = (time, delta) => {
   snowGeometry.attributes.position.needsUpdate = true
 }
 
-/* --------------------------------- music ----------------------------------- */
-const audio = new Audio('/Santa.opus')
+/* ------------------- music + toolbar buttons -------------------------------- */
+// BASE_URL keeps the path correct if you deploy under /XMAS/ on GitHub Pages.
+const audio = new Audio(`${import.meta.env.BASE_URL}Santa.opus`)
 audio.loop = true
-const startMusicOnInteraction = () => {
-  document.removeEventListener('pointerdown', startMusicOnInteraction)
-  document.removeEventListener('keydown', startMusicOnInteraction)
-  startMusic()
+
+const musicBtn = document.getElementById('musicBtn')
+const spinBtn = document.getElementById('spinBtn')
+const snowBtn = document.getElementById('snowBtn')
+const resetBtn = document.getElementById('resetBtn')
+
+const playMusic = () => {
+  audio.play().catch((error) => console.error('Could not play the music:', error))
 }
-const startMusic = () => {
-  audio.play().catch((error) => {
-    if (error.name === 'NotAllowedError') {
-      document.addEventListener('pointerdown', startMusicOnInteraction, { once: true })
-      document.addEventListener('keydown', startMusicOnInteraction, { once: true })
-    } else {
-      console.error('Could not play /Santa.opus:', error)
-    }
-  })
-}
-startMusic()
+
+audio.addEventListener('play', () => { if (musicBtn) musicBtn.textContent = '🎵 Music on' })
+audio.addEventListener('pause', () => { if (musicBtn) musicBtn.textContent = '🔇 Music off' })
+
+musicBtn?.addEventListener('click', () => {
+  if (audio.paused) playMusic()
+  else audio.pause()
+})
+
+let spinning = true
+spinBtn?.addEventListener('click', () => {
+  spinning = !spinning
+  spinBtn.textContent = spinning ? '🔄 Spinning' : '⏸ Paused'
+})
+
+snowBtn?.addEventListener('click', () => {
+  snowEnabled = !snowEnabled
+  snowBtn.textContent = snowEnabled ? '❄️ Snow on' : '❄️ Snow off'
+})
+
+resetBtn?.addEventListener('click', () => controls.reset())
 
 /* ------------------------------ ornament tooltip --------------------------- */
 const raycaster = new THREE.Raycaster()
@@ -553,8 +574,17 @@ const characterRamp = ' .:-=+*#%@'
 let canvasWidth = 1
 let canvasHeight = 1
 let pixelRatio = 1
-const clock = new THREE.Clock()
 let elapsedTime = 0
+let lastFrameTime = performance.now()
+let treeStarted = false
+
+// Called by the intro when the person clicks "Proceed".
+const startTree = () => {
+  treeStarted = true
+  elapsedTime = 0
+  lastFrameTime = performance.now()
+  resizeCanvas()
+}
 
 const resizeCanvas = () => {
   const bounds = canvas.getBoundingClientRect()
@@ -575,14 +605,17 @@ const resizeCanvas = () => {
 
 const renderFrame = () => {
   requestAnimationFrame(renderFrame)
-  const delta = clock.getDelta()
+  const now = performance.now()
+  const delta = Math.min((now - lastFrameTime) / 1000, 0.1)
+  lastFrameTime = now
+  if (!treeStarted) return // nothing to draw until the intro is finished
   elapsedTime += delta
 
   updateReveals(elapsedTime)
   updateRibbon(elapsedTime)
   updateSnow(elapsedTime, delta)
 
-  treeGroup.rotation.y += delta * 0.2
+  if (spinning) treeGroup.rotation.y += delta * 0.2
 
   controls.update()
   renderer.render(scene, camera)
@@ -622,3 +655,5 @@ const renderFrame = () => {
 resizeCanvas()
 window.addEventListener('resize', resizeCanvas)
 renderFrame()
+
+initIntro({ onAccept: playMusic, onProceed: startTree })

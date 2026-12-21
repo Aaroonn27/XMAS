@@ -1,28 +1,70 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Christmas 3D Particle Tree</title>
+  <title>A Christmas surprise for you</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎄</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
   <div id="app">
-    <canvas id="scene"></canvas>
 
-    <header class="topbar">
-      <!-- <h3>✦ WINTER WONDERLAND</h3>
-      <p>A LITTLE HOLIDAY MAGIC</p> -->
-    </header>
+    <!-- Page 1: the question -->
+    <section id="questionScreen" class="screen intro is-active" aria-labelledby="questionTitle">
+      <div class="flakes" aria-hidden="true"></div>
+      <div class="card">
+        <img class="capoo" src="/bugcat-capoo-look.gif" alt="Capoo the bug cat looking at you">
+        <h2 id="questionTitle" class="question">Before we proceed, Cute ba ako?</h2>
+        <p class="sub">- Aaron Raven Aramil 🎁</p>
+        <div class="choices">
+          <button id="yesBtn" class="btn btn-yes" type="button">Yes!</button>
+          <button id="noBtn" class="btn btn-no" type="button">No</button>
+        </div>
+      </div>
+    </section>
 
-    <main class="hero">
-      <!-- <p class="eyebrow">SEASON'S GREETINGS</p> -->
-      <h1>Merry<br><i>Christmas.</i></h1>
-      <p>labyu hehe<br>
-      </p>
-    </main>
+    <!-- Page 2: the dialogue -->
+    <section id="dialogueScreen" class="screen intro" aria-label="A message for you" inert>
+      <div class="flakes" aria-hidden="true"></div>
+      <div class="card">
+        <img class="capoo" src="/bugcat-capoo-heart.gif" alt="Capoo the bug cat holding a heart">
+        <div id="bubble" class="bubble">
+          <p id="dialogueFull" class="sr-only"></p>
+          <p id="dialogueText" aria-hidden="true"></p>
+        </div>
+        <button id="proceedBtn" class="btn btn-yes btn-proceed" type="button">Proceed</button>
+      </div>
+    </section>
 
-    <div id="ornamentTip" class="tip"></div>
+    <!-- Page 3: the Christmas tree -->
+    <section id="treeScreen" class="screen tree-screen" inert>
+      <canvas id="scene"></canvas>
+
+      <header class="topbar">
+        <h3>✦ By: Aaron Raven Aramil</h3>
+        <p>December 25, 2026</p>
+      </header>
+
+      <main class="hero">
+        <p class="eyebrow">🎅</p>
+        <h1>Merry<br>Christmas!</h1>
+        <p>Happy Holidays po!<br>
+        and namamasko na din HEHEHE.</p>
+      </main>
+
+      <nav class="toolbar">
+        <button id="musicBtn" type="button">🎵 Music on</button>
+        <button id="spinBtn" type="button">🔄 Spinning</button>
+        <button id="snowBtn" type="button">❄️ Snow on</button>
+        <button id="resetBtn" type="button">📷 Reset view</button>
+      </nav>
+
+      <div id="ornamentTip" class="tip"></div>
+    </section>
+
   </div>
 
   <script type="module" src="/src/main.js"></script>
